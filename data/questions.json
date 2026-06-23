@@ -1,0 +1,389 @@
+{
+  "app_profile": {
+    "app_types": [
+      {"id": "web_app", "label": "Web Application", "icon": "🌐"},
+      {"id": "mobile_app", "label": "Mobile App (iOS/Android)", "icon": "📱"},
+      {"id": "api_backend", "label": "API / Backend Service", "icon": "🔌"},
+      {"id": "desktop", "label": "Desktop Application", "icon": "🖥️"},
+      {"id": "saas", "label": "SaaS Platform", "icon": "☁️"},
+      {"id": "cli_tool", "label": "CLI Tool", "icon": "⌨️"},
+      {"id": "chatbot", "label": "Chatbot / Conversational AI", "icon": "💬"},
+      {"id": "browser_ext", "label": "Browser Extension", "icon": "🧩"},
+      {"id": "iot", "label": "IoT / Embedded", "icon": "📡"},
+      {"id": "microservice", "label": "Microservice", "icon": "🧱"}
+    ],
+    "integrations": {
+      "communication": {
+        "label": "Komunikasi",
+        "icon": "📨",
+        "options": [
+          {"id": "wa_selfhost", "label": "WA Gateway (Self-hosted — Baileys/WA Web JS)", "desc": "Bangun & kelola sendiri, full control"},
+          {"id": "wa_provider", "label": "WA Gateway (Provider — Wuzzapi, Fonnte, Twilio WA)", "desc": "Pakai provider existing, lebih cepat setup"},
+          {"id": "telegram", "label": "Telegram Bot API", "desc": "Bot Telegram untuk notifikasi / interaksi"},
+          {"id": "email_smtp", "label": "Email SMTP (Sendiri)", "desc": "Sendmail, Postfix, atau SMTP server sendiri"},
+          {"id": "email_provider", "label": "Email Provider (SendGrid / Mailgun / Resend)", "desc": "Layanan email API, deliverability terjamin"},
+          {"id": "sms", "label": "SMS Gateway (Twilio / Vonage)", "desc": "Notifikasi SMS ke nomor telepon"},
+          {"id": "push_notif", "label": "Push Notification (FCM / OneSignal)", "desc": "Notifikasi in-app / browser push"}
+        ]
+      },
+      "payment": {
+        "label": "Pembayaran",
+        "icon": "💳",
+        "options": [
+          {"id": "midtrans", "label": "Midtrans", "desc": "Payment gateway Indonesia, banyak channel"},
+          {"id": "xendit", "label": "Xendit", "desc": "Payment gateway, API-friendly"},
+          {"id": "stripe", "label": "Stripe", "desc": "Payment gateway internasional"},
+          {"id": "paypal", "label": "PayPal", "desc": "Pembayaran global"},
+          {"id": "qris", "label": "QRIS", "desc": "QR code payment standar BI"},
+          {"id": "bank_transfer", "label": "Transfer Bank (Virtual Account)", "desc": "VA Mandiri, BCA, BNI, BRI via Midtrans/Xendit"}
+        ]
+      },
+      "auth": {
+        "label": "Autentikasi",
+        "icon": "🔐",
+        "options": [
+          {"id": "oauth_google", "label": "OAuth Google", "desc": "Login dengan akun Google"},
+          {"id": "oauth_github", "label": "OAuth GitHub", "desc": "Login dengan akun GitHub"},
+          {"id": "sso_saml", "label": "SSO SAML / LDAP", "desc": "Enterprise single sign-on"},
+          {"id": "magic_link", "label": "Magic Link", "desc": "Passwordless login via email link"},
+          {"id": "jwt", "label": "JWT Stateless Auth", "desc": "Token-based authentication"},
+          {"id": "api_key", "label": "API Key / Bearer Token", "desc": "Auth untuk API consumer"}
+        ]
+      },
+      "storage": {
+        "label": "Penyimpanan",
+        "icon": "🗄️",
+        "options": [
+          {"id": "s3_minio", "label": "S3 / MinIO (Object Storage)", "desc": "File, gambar, dokumen — scalable"},
+          {"id": "cloudinary", "label": "Cloudinary", "desc": "Media optimization + CDN"},
+          {"id": "local_fs", "label": "Local Filesystem", "desc": "Simpan langsung di server"},
+          {"id": "firebase_storage", "label": "Firebase Storage", "desc": "Storage + CDN dari Google"},
+          {"id": "supabase_storage", "label": "Supabase Storage", "desc": "Storage terintegrasi dengan DB & Auth"}
+        ]
+      },
+      "monitoring": {
+        "label": "Monitoring & Analytics",
+        "icon": "📊",
+        "options": [
+          {"id": "sentry", "label": "Sentry", "desc": "Error tracking & performance monitoring"},
+          {"id": "grafana", "label": "Grafana + Prometheus", "desc": "Infra & metrics visualization"},
+          {"id": "mixpanel", "label": "Mixpanel", "desc": "Product analytics & user behavior"},
+          {"id": "amplitude", "label": "Amplitude", "desc": "Product analytics — funnel & retention"},
+          {"id": "ga4", "label": "Google Analytics 4", "desc": "Web analytics standar"},
+          {"id": "datadog", "label": "Datadog", "desc": "Full-stack monitoring"},
+          {"id": "logtail", "label": "Logtail / BetterStack", "desc": "Log management & alerting"}
+        ]
+      },
+      "ai_ml": {
+        "label": "AI / ML Services",
+        "icon": "🤖",
+        "options": [
+          {"id": "openai", "label": "OpenAI (GPT-4, GPT-4o)", "desc": "LLM untuk chat, analysis, generation"},
+          {"id": "claude", "label": "Claude / Anthropic", "desc": "LLM — reasoning, coding, long context"},
+          {"id": "deepseek", "label": "DeepSeek", "desc": "LLM — cost-effective, strong reasoning"},
+          {"id": "huggingface", "label": "HuggingFace Inference", "desc": "Open-source model hosting"},
+          {"id": "custom_model", "label": "Custom Model (Self-hosted)", "desc": "Ollama, vLLM, atau model sendiri"},
+          {"id": "langchain", "label": "LangChain / LlamaIndex", "desc": "AI orchestration framework"},
+          {"id": "vector_db", "label": "Vector Database (Pinecone / Weaviate / pgvector)", "desc": "Untuk RAG / semantic search"}
+        ]
+      },
+      "api_style": {
+        "label": "API / Komunikasi",
+        "icon": "🔗",
+        "options": [
+          {"id": "rest", "label": "REST API", "desc": "HTTP REST — paling umum"},
+          {"id": "graphql", "label": "GraphQL", "desc": "Query language for API"},
+          {"id": "grpc", "label": "gRPC", "desc": "High-performance RPC framework"},
+          {"id": "websocket", "label": "WebSocket", "desc": "Real-time bidirectional communication"},
+          {"id": "webhook", "label": "Webhook", "desc": "Event-driven HTTP callbacks"},
+          {"id": "mqtt", "label": "MQTT", "desc": "Lightweight messaging untuk IoT"},
+          {"id": "sse", "label": "Server-Sent Events (SSE)", "desc": "Server → client real-time streaming"}
+        ]
+      }
+    },
+    "tech_prefs": {
+      "database": {
+        "label": "Database",
+        "icon": "🗃️",
+        "options": [
+          {"id": "postgresql", "label": "PostgreSQL", "desc": "Relational — powerful, extensible"},
+          {"id": "mysql", "label": "MySQL / MariaDB", "desc": "Relational — most popular"},
+          {"id": "sqlite", "label": "SQLite", "desc": "Embedded — ringan, zero-config"},
+          {"id": "mongodb", "label": "MongoDB", "desc": "Document NoSQL — flexible schema"},
+          {"id": "redis", "label": "Redis", "desc": "In-memory — cache, queue, pub/sub"},
+          {"id": "elasticsearch", "label": "Elasticsearch", "desc": "Full-text search & analytics"},
+          {"id": "supabase", "label": "Supabase", "desc": "Managed PostgreSQL + Auth + Storage"},
+          {"id": "firebase", "label": "Firebase Firestore", "desc": "NoSQL real-time dari Google"},
+          {"id": "clickhouse", "label": "ClickHouse", "desc": "Columnar — analytics & OLAP"}
+        ]
+      },
+      "deployment": {
+        "label": "Deployment",
+        "icon": "🚀",
+        "options": [
+          {"id": "docker", "label": "Docker + Docker Compose", "desc": "Containerization standar"},
+          {"id": "kubernetes", "label": "Kubernetes (K8s)", "desc": "Orchestration — skala besar"},
+          {"id": "vercel", "label": "Vercel / Netlify", "desc": "Serverless — frontend & edge functions"},
+          {"id": "aws", "label": "AWS (EC2 / ECS / Lambda)", "desc": "Cloud provider terbesar"},
+          {"id": "gcp", "label": "Google Cloud (Cloud Run / GKE)", "desc": "Cloud + AI services"},
+          {"id": "digitalocean", "label": "DigitalOcean", "desc": "Simple cloud — droplet, app platform"},
+          {"id": "vps", "label": "VPS / Bare Metal (Hetzner, etc)", "desc": "Server sendiri — full control"},
+          {"id": "shared_hosting", "label": "Shared Hosting (cPanel)", "desc": "Budget hosting untuk project kecil"}
+        ]
+      },
+      "cicd": {
+        "label": "CI/CD",
+        "icon": "🔄",
+        "options": [
+          {"id": "github_actions", "label": "GitHub Actions", "desc": "CI/CD terintegrasi GitHub"},
+          {"id": "gitlab_ci", "label": "GitLab CI/CD", "desc": "CI/CD terintegrasi GitLab"},
+          {"id": "jenkins", "label": "Jenkins", "desc": "Self-hosted CI/CD — flexible"},
+          {"id": "circleci", "label": "CircleCI", "desc": "Cloud CI/CD"},
+          {"id": "argocd", "label": "ArgoCD", "desc": "GitOps deployment untuk K8s"},
+          {"id": "manual", "label": "Manual Deploy (FTP / SCP)", "desc": "Simple — upload file langsung"}
+        ]
+      },
+      "os_target": {
+        "label": "Target Platform",
+        "icon": "💻",
+        "options": [
+          {"id": "linux_server", "label": "Linux Server (Ubuntu / Debian)", "desc": "Production server standar"},
+          {"id": "windows_server", "label": "Windows Server", "desc": "Enterprise / .NET environment"},
+          {"id": "cross_platform", "label": "Cross-platform", "desc": "Windows, macOS, Linux"},
+          {"id": "web_only", "label": "Web Browser (Responsive)", "desc": "Desktop + mobile web"},
+          {"id": "pwa", "label": "PWA (Progressive Web App)", "desc": "Web app with native-like features"}
+        ]
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "business",
+      "label": "Business & Strategy",
+      "icon": "📊",
+      "description": "Pertanyaan seputar tujuan bisnis, pasar, dan strategi produk",
+      "questions": [
+        {
+          "id": "biz_01",
+          "question": "Apa tujuan bisnis utama dari produk/ fitur ini? (contoh: meningkatkan revenue, akuisisi user, retensi, efisiensi operasional)",
+          "hint": "Revenue growth 20% dalam 6 bulan...",
+          "required": false
+        },
+        {
+          "id": "biz_02",
+          "question": "Siapa kompetitor utama dan apa keunggulan produk ini dibanding mereka?",
+          "hint": "Kompetitor X punya fitur A tapi kurang di B...",
+          "required": false
+        },
+        {
+          "id": "biz_03",
+          "question": "Bagaimana model bisnis atau monetisasi dari produk ini?",
+          "hint": "Subscription, freemium, marketplace, ads-based...",
+          "required": false
+        },
+        {
+          "id": "biz_04",
+          "question": "Apa risiko bisnis terbesar yang bisa menggagalkan produk ini?",
+          "hint": "Market timing, regulasi, dependency ke pihak ketiga...",
+          "required": false
+        },
+        {
+          "id": "biz_05",
+          "question": "Siapa stakeholder kunci yang perlu sign-off dan apa ekspektasi mereka?",
+          "hint": "CTO peduli scalability, CFO peduli biaya, CEO peduli speed-to-market...",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "ux",
+      "label": "User Experience",
+      "icon": "🎨",
+      "description": "Pertanyaan seputar pengalaman pengguna dan desain interaksi",
+      "questions": [
+        {
+          "id": "ux_01",
+          "question": "Deskripsikan user journey ideal dari awal sampai user mencapai tujuannya (happy path).",
+          "hint": "User buka app → onboarding → melakukan task utama → mendapatkan hasil...",
+          "required": false
+        },
+        {
+          "id": "ux_02",
+          "question": "Apa pain point terbesar user saat ini yang ingin diselesaikan produk ini?",
+          "hint": "User kesulitan menemukan fitur X, proses Y terlalu lama...",
+          "required": false
+        },
+        {
+          "id": "ux_03",
+          "question": "Bagaimana produk ini menangani error state, empty state, dan edge case?",
+          "hint": "Tidak ada data, koneksi terputus, input tidak valid...",
+          "required": false
+        },
+        {
+          "id": "ux_04",
+          "question": "Apa kebutuhan aksesibilitas yang perlu diperhatikan? (WCAG, screen reader, keyboard navigation, color contrast)",
+          "hint": "Target user termasuk lansia, disabilitas, atau pengguna low-tech?",
+          "required": false
+        },
+        {
+          "id": "ux_05",
+          "question": "Bagaimana onboarding dan learning curve untuk user baru? Apakah perlu tutorial interaktif?",
+          "hint": "First-time user experience, tooltip, guided tour...",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "functional",
+      "label": "Functional Requirements",
+      "icon": "⚙️",
+      "description": "Pertanyaan seputar fitur, perilaku sistem, dan aturan bisnis",
+      "questions": [
+        {
+          "id": "func_01",
+          "question": "Sebutkan 3-5 fitur inti (core features) yang WAJIB ada di MVP. Prioritas menggunakan MoSCoW.",
+          "hint": "Must-have: login, dashboard, CRUD. Should-have: export PDF, notifikasi...",
+          "required": false
+        },
+        {
+          "id": "func_02",
+          "question": "Apa aturan bisnis (business rules) utama yang harus di-enforce oleh sistem?",
+          "hint": "User hanya bisa edit data miliknya, max 3 device per akun, approval manager untuk transaksi >Rp10jt...",
+          "required": false
+        },
+        {
+          "id": "func_03",
+          "question": "Bagaimana produk ini berinteraksi dengan sistem atau layanan eksternal? (third-party integration)",
+          "hint": "Payment gateway, email service, SSO, API eksternal, webhook...",
+          "required": false
+        },
+        {
+          "id": "func_04",
+          "question": "Apa role dan permission yang dibutuhkan dalam sistem? (RBAC)",
+          "hint": "Superadmin, Admin, Manager, User biasa. Masing-masing bisa apa?",
+          "required": false
+        },
+        {
+          "id": "func_05",
+          "question": "Bagaimana sistem menangani data historis, audit trail, dan logging?",
+          "hint": "Semua perubahan harus tercatat, siapa yang mengubah, kapan, nilai sebelum dan sesudah...",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "technical",
+      "label": "Technical Requirements",
+      "icon": "🔧",
+      "description": "Pertanyaan seputar arsitektur teknis, keamanan, dan performa",
+      "questions": [
+        {
+          "id": "tech_01",
+          "question": "Apa stack teknologi yang direncanakan dan apa alasan pemilihannya?",
+          "hint": "React + Node.js karena tim sudah expert, PostgreSQL untuk reliability...",
+          "required": false
+        },
+        {
+          "id": "tech_02",
+          "question": "Apa target performa sistem? (concurrency user, response time, uptime SLA)",
+          "hint": "Mendukung 1000 concurrent user, response <200ms, uptime 99.9%...",
+          "required": false
+        },
+        {
+          "id": "tech_03",
+          "question": "Apa kebutuhan keamanan dan compliance yang wajib dipenuhi?",
+          "hint": "GDPR/ PDP, data encryption at rest & in transit, OWASP top 10, penetration testing...",
+          "required": false
+        },
+        {
+          "id": "tech_04",
+          "question": "Bagaimana strategi deployment, CI/CD, dan environment management?",
+          "hint": "Docker + Kubernetes, GitHub Actions, staging → production, blue-green deployment...",
+          "required": false
+        },
+        {
+          "id": "tech_05",
+          "question": "Apa potensi technical debt yang perlu diwaspadai sejak awal? Bagaimana strategi mitigasinya?",
+          "hint": "Third-party dependency lock-in, database migration strategy, backward compatibility...",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "label": "Timeline & Resources",
+      "icon": "📅",
+      "description": "Pertanyaan seputar jadwal, tim, dan sumber daya",
+      "questions": [
+        {
+          "id": "time_01",
+          "question": "Berapa target timeline untuk MVP dan apa milestone kuncinya?",
+          "hint": "MVP dalam 3 bulan: Month 1 - core backend, Month 2 - frontend + integrasi, Month 3 - testing & launch...",
+          "required": false
+        },
+        {
+          "id": "time_02",
+          "question": "Berapa jumlah dan komposisi tim yang dibutuhkan? (engineer, designer, QA, PM)",
+          "hint": "2 backend, 2 frontend, 1 designer, 1 QA, 1 PM...",
+          "required": false
+        },
+        {
+          "id": "time_03",
+          "question": "Apa dependency eksternal yang bisa mempengaruhi timeline? (vendor, API, regulasi, hiring)",
+          "hint": "Menunggu API partner siap, izin regulasi, recruitment engineer spesifik...",
+          "required": false
+        },
+        {
+          "id": "time_04",
+          "question": "Apa batasan (constraint) utama — budget, waktu, atau resource?",
+          "hint": "Budget maksimal Rp500jt, harus launch sebelum Q4, hanya ada 3 engineer...",
+          "required": false
+        },
+        {
+          "id": "time_05",
+          "question": "Bagaimana rencana post-launch: maintenance, support, dan iterasi berikutnya?",
+          "hint": "Tim support 24/7, sprint 2-mingguan untuk bug fix, roadmap Q2 untuk fitur tambahan...",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "success",
+      "label": "Success Metrics",
+      "icon": "🎯",
+      "description": "Pertanyaan seputar metrik keberhasilan dan acceptance criteria",
+      "questions": [
+        {
+          "id": "succ_01",
+          "question": "Apa KPI utama yang menentukan produk ini sukses? (OKR, North Star Metric)",
+          "hint": "MAU 50k dalam 3 bulan, NPS >40, conversion rate >5%, churn <2%...",
+          "required": false
+        },
+        {
+          "id": "succ_02",
+          "question": "Apa acceptance criteria untuk setiap fitur utama? Bagaimana definisi 'done'?",
+          "hint": "User bisa login dengan email/SSO dalam <3 detik, dashboard menampilkan data real-time...",
+          "required": false
+        },
+        {
+          "id": "succ_03",
+          "question": "Bagaimana strategi pengukuran dan tracking metrik? Tool apa yang digunakan?",
+          "hint": "Mixpanel/Amplitude untuk product analytics, Grafana untuk infra, Sentry untuk error tracking...",
+          "required": false
+        },
+        {
+          "id": "succ_04",
+          "question": "Apa trigger untuk rollback atau pivot jika produk tidak mencapai target?",
+          "hint": "Jika setelah 3 bulan MAU <1000, kita pivot ke segment X atau rollback fitur Y...",
+          "required": false
+        },
+        {
+          "id": "succ_05",
+          "question": "Bagaimana feedback loop dari user akan dikumpulkan dan diprioritaskan?",
+          "hint": "In-app feedback widget, customer interview setiap 2 minggu, NPS survey bulanan, feature voting board...",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
