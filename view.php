@@ -81,6 +81,7 @@ if (!$prd) {
     </div>
 
     <!-- PRD Content -->
+    <?= prdStyles() ?>
     <div class="prd-content" id="prdContent">
         <?= cleanPrdHtml($prd['prd_html']) ?>
     </div>
