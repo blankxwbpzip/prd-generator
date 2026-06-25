@@ -82,7 +82,7 @@ if (!$prd) {
 
     <!-- PRD Content -->
     <div class="prd-content" id="prdContent">
-        <?= $prd['prd_html'] ?>
+        <?= cleanPrdHtml($prd['prd_html']) ?>
     </div>
 
     <!-- Bottom Toolbar -->

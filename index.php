@@ -78,7 +78,7 @@ function handleGenerate(): void
             // Build specific error message
             $missing = [];
             if (empty($basics['product_name'])) $missing[] = 'Nama Produk';
-            if (empty($basics['product_type'])) $missing[] = 'Tipe Produk';
+            if (empty($basics['product_type'])) $missing[] = 'Tipe Produk (pilih chip atau isi custom)';
             if (empty($basics['target_user'])) $missing[] = 'Target User';
             if (empty($basics['problem_statement'])) $missing[] = 'Problem Statement';
             if (empty($basics['prd_audience'])) $missing[] = 'PRD Audience (AI atau Tim Manusia)';

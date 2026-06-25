@@ -51,6 +51,11 @@ function loadDotEnv(string $filePath): void
     // Map legacy .env keys to defines
     if (!defined('DEEPSEEK_API_KEY')) {
         define('DEEPSEEK_API_KEY', getenv('DEEPSEEK_API_KEY') ?: '');
+        define('DEEPSEEK_FLASH_MODEL', getenv('DEEPSEEK_FLASH_MODEL') ?: 'deepseek-chat');
+        define('DEEPSEEK_FLASH_MAX_TOKENS', (int)(getenv('DEEPSEEK_FLASH_MAX_TOKENS') ?: 1024));
+        define('DEEPSEEK_PRO_MODEL', getenv('DEEPSEEK_PRO_MODEL') ?: 'deepseek-reasoner');
+        define('DEEPSEEK_PRO_MAX_TOKENS', (int)(getenv('DEEPSEEK_PRO_MAX_TOKENS') ?: 16384));
+        define('DEEPSEEK_THINKING_BUDGET', (int)(getenv('DEEPSEEK_THINKING_BUDGET') ?: 8192));
         define('DEEPSEEK_MODEL', getenv('DEEPSEEK_MODEL') ?: 'deepseek-chat');
         define('DEEPSEEK_API_URL', getenv('DEEPSEEK_API_URL') ?: 'https://api.deepseek.com/chat/completions');
         define('DEEPSEEK_MAX_TOKENS', (int)(getenv('DEEPSEEK_MAX_TOKENS') ?: 8192));

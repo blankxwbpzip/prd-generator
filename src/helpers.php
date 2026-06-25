@@ -68,3 +68,26 @@ function logError(string $message, array $context = []): void
     $line = "[$timestamp] $message$contextStr" . PHP_EOL;
     @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
 }
+
+/**
+ * Clean PRD HTML — handle both legacy (full HTML doc) and new (scoped div) formats.
+ * Ensures no nested <html>/<head>/<body> tags break the page layout.
+ */
+function cleanPrdHtml(string $html): string
+{
+    // If this is an old-format full HTML document, extract only the body
+    if (stripos($html, '<!DOCTYPE') !== false || stripos($html, '<html') !== false) {
+        // Try to extract body content
+        if (preg_match('/<body[^>]*>(.*?)<\/body>/is', $html, $matches)) {
+            $html = $matches[1];
+        }
+        // Strip structural tags that shouldn't be nested
+        $html = preg_replace('/<!DOCTYPE[^>]*>/i', '', $html);
+        $html = preg_replace('/<\/?html[^>]*>/i', '', $html);
+        $html = preg_replace('/<\/?head[^>]*>/i', '', $html);
+        $html = preg_replace('/<\/?body[^>]*>/i', '', $html);
+        $html = preg_replace('/<title[^>]*>.*?<\/title>/i', '', $html);
+        $html = preg_replace('/<meta[^>]*>/i', '', $html);
+    }
+    return trim($html);
+}

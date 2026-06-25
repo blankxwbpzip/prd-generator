@@ -120,17 +120,12 @@ class DeepSeekClient
             'stream'      => false,
         ];
 
-        // Reasoning / thinking mode (DeepSeek R1 / V4 reasoning)
+        // Reasoning / thinking mode (DeepSeek R1 / reasoner)
+        // DeepSeek reasoner models handle reasoning internally —
+        // no extra parameters needed unlike Anthropic/OpenAI
         if ($this->reasoningMode) {
-            // DeepSeek reasoner uses a special parameter for thinking budget
-            if ($this->thinkingBudget !== null) {
-                $payload['reasoning_effort'] = $this->thinkingBudget > 4096 ? 'high' : 'medium';
-                // Alternative: some APIs use 'thinking' param
-                $payload['thinking'] = [
-                    'type'       => 'enabled',
-                    'budget_tokens' => $this->thinkingBudget,
-                ];
-            }
+            // Let the reasoner model do its thing natively
+            // No extra payload params — DeepSeek ignores unknown params
         }
 
         return $payload;

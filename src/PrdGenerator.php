@@ -420,123 +420,136 @@ PROMPT;
      */
     private function postProcess(string $prd): string
     {
-        // Remove markdown code block if present
-        $prd = preg_replace('/^```html?\s*/i', '', trim($prd));
-        $prd = preg_replace('/\s*```$/', '', $prd);
+        // Strip markdown code fences (anywhere in content)
+        // Handle: text before fence + ```html ... ``` + text after
+        $prd = preg_replace('/```html?\s*\n?/i', '', $prd);
+        $prd = preg_replace('/\n?\s*```/', '', $prd);
 
-        // Wrap with proper HTML structure if not already
-        if (!str_contains($prd, '<!DOCTYPE') && !str_contains($prd, '<html')) {
-            $prd = $this->wrapInHtml($prd);
+        // If the AI returned a full HTML document, extract only the body content
+        if (preg_match('/<body[^>]*>(.*?)<\/body>/is', $prd, $matches)) {
+            $prd = $matches[1];
+        } elseif (str_contains($prd, '<html')) {
+            // Has html tag but no body match — strip all structural tags
+            $prd = preg_replace('/<\/?html[^>]*>/i', '', $prd);
+            $prd = preg_replace('/<\/?head[^>]*>/i', '', $prd);
+            $prd = preg_replace('/<\/?body[^>]*>/i', '', $prd);
+            $prd = preg_replace('/<title[^>]*>.*?<\/title>/i', '', $prd);
+            $prd = preg_replace('/<meta[^>]*>/i', '', $prd);
+            $prd = preg_replace('/<!DOCTYPE[^>]*>/i', '', $prd);
         }
 
-        return $prd;
+        // Wrap in scoped container with styles (NOT a full HTML document)
+        $prd = $this->wrapPrdContent($prd);
+
+        return trim($prd);
     }
 
     /**
-     * Wrap PRD content in full HTML document
+     * Wrap PRD content in a scoped <div> — never a full HTML document.
+     * All CSS selectors are scoped under .prd-content to prevent style leaks.
      */
-    private function wrapInHtml(string $body): string
+    private function wrapPrdContent(string $body): string
     {
-        return <<<HTML
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Product Requirement Document</title>
-<style>
-  body {
+        // Inline styles scoped to the PRD content area only
+        $style = <<<'CSS'
+<style scoped>
+  .prd-content {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     line-height: 1.7;
     color: #1a1a2e;
     max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
     background: #fff;
   }
+  .prd-content > *:first-child { margin-top: 0; }
   @media print {
-    body { padding: 0; }
-    .prd-section { page-break-inside: avoid; }
+    .prd-content .prd-section { page-break-inside: avoid; }
   }
-  .prd-section {
+  .prd-content .prd-section {
     margin-bottom: 32px;
     padding: 24px;
     background: #fafbfc;
     border-radius: 10px;
     border: 1px solid #e1e4e8;
-    page-break-inside: avoid;
   }
-  .prd-section h2 {
+  .prd-content .prd-section h2 {
     margin-top: 0;
     color: #0f4c81;
     font-size: 1.5em;
     border-bottom: 2px solid #0f4c81;
     padding-bottom: 8px;
   }
-  .prd-section h3 {
+  .prd-content .prd-section h3 {
     color: #2c3e50;
     font-size: 1.15em;
     margin-top: 20px;
   }
-  .prd-table {
+  .prd-content .prd-section h4 {
+    color: #2c3e50;
+    font-size: 1.05em;
+    margin-top: 16px;
+  }
+  .prd-content .prd-table {
     width: 100%;
     border-collapse: collapse;
     margin: 16px 0;
+    font-size: 0.95em;
   }
-  .prd-table th,
-  .prd-table td {
+  .prd-content .prd-table th,
+  .prd-content .prd-table td {
     border: 1px solid #ddd;
     padding: 10px 14px;
     text-align: left;
   }
-  .prd-table th {
+  .prd-content .prd-table th {
     background: #0f4c81;
     color: white;
     font-weight: 600;
   }
-  .prd-table tr:nth-child(even) { background: #f6f8fa; }
-  .prd-card {
+  .prd-content .prd-table tr:nth-child(even) { background: #f6f8fa; }
+  .prd-content .prd-card {
     background: #fff;
     border: 1px solid #e1e4e8;
     border-radius: 8px;
     padding: 16px;
     margin: 12px 0;
   }
-  .prd-risk {
+  .prd-content .prd-risk {
     border-left: 4px solid #e74c3c;
     background: #fff5f5;
     padding: 12px 16px;
     margin: 8px 0;
     border-radius: 0 6px 6px 0;
   }
-  blockquote {
+  .prd-content blockquote {
     border-left: 4px solid #0f4c81;
     margin: 12px 0;
     padding: 8px 16px;
     background: #f0f4f8;
     border-radius: 0 6px 6px 0;
   }
-  code {
+  .prd-content code {
     background: #f0f0f0;
     padding: 2px 6px;
     border-radius: 3px;
     font-size: 0.9em;
+    word-break: break-word;
   }
-  pre {
+  .prd-content pre {
     background: #f6f8fa;
     padding: 16px;
     border-radius: 8px;
     overflow-x: auto;
     font-size: 0.9em;
     border: 1px solid #e1e4e8;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
+  .prd-content ul, .prd-content ol { padding-left: 24px; }
+  .prd-content img { max-width: 100%; height: auto; }
 </style>
-</head>
-<body>
-$body
-</body>
-</html>
-HTML;
+CSS;
+
+        return $style . "\n" . $body;
     }
 
     // ─── Getters ──────────────────────────────────────────────

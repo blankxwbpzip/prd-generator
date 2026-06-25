@@ -708,6 +708,16 @@ function validateBasics() {
     if (!prob) { alert('⚠️ Isi problem statement.'); return false; }
 
     updateProductTypeHidden();
+    const prodType = document.getElementById('product_type_hidden').value.trim();
+    if (!prodType) {
+        const hasChecked = document.querySelectorAll('#appTypeChips input[type="checkbox"]:checked').length > 0;
+        const hasCustom = document.querySelector('input[name="app_types_custom"]').value.trim() !== '';
+        if (!hasChecked && !hasCustom) {
+            alert('⚠️ Pilih tipe produk (minimal satu) atau isi custom.');
+            return false;
+        }
+    }
+
     return true;
 }
 
