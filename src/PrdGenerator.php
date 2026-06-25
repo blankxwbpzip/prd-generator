@@ -421,7 +421,6 @@ PROMPT;
     private function postProcess(string $prd): string
     {
         // Strip markdown code fences (anywhere in content)
-        // Handle: text before fence + ```html ... ``` + text after
         $prd = preg_replace('/```html?\s*\n?/i', '', $prd);
         $prd = preg_replace('/\n?\s*```/', '', $prd);
 
@@ -436,6 +435,14 @@ PROMPT;
             $prd = preg_replace('/<title[^>]*>.*?<\/title>/i', '', $prd);
             $prd = preg_replace('/<meta[^>]*>/i', '', $prd);
             $prd = preg_replace('/<!DOCTYPE[^>]*>/i', '', $prd);
+        }
+
+        // Remove any remaining <style> blocks (avoid conflicts)
+        $prd = preg_replace('/<style[^>]*>.*?<\/style>/is', '', $prd);
+
+        // If AI returned markdown instead of HTML, convert it
+        if (isMarkdown($prd)) {
+            $prd = markdownToPrdHtml($prd);
         }
 
         // Wrap in scoped container with styles (NOT a full HTML document)
