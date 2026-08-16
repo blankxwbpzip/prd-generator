@@ -74,6 +74,34 @@ class Database
         $db->exec('
             CREATE INDEX IF NOT EXISTS idx_prds_created_at ON prds(created_at DESC)
         ');
+
+        // v3: Stage sessions table
+        $db->exec('
+            CREATE TABLE IF NOT EXISTS stage_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL DEFAULT 1,
+                session_id TEXT NOT NULL UNIQUE,
+                project_name TEXT NOT NULL,
+                project_description TEXT,
+                tech_stack TEXT,
+                current_stage INTEGER DEFAULT 1,
+                stage_data TEXT,
+                status TEXT DEFAULT "active",
+                final_prd TEXT,
+                final_prd_usage TEXT,
+                model TEXT,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        ');
+
+        $db->exec('
+            CREATE INDEX IF NOT EXISTS idx_stage_sessions_user ON stage_sessions(user_id)
+        ');
+
+        $db->exec('
+            CREATE INDEX IF NOT EXISTS idx_stage_sessions_status ON stage_sessions(status)
+        ');
     }
 
     // ─── PRD CRUD ──────────────────────────────────────
@@ -169,6 +197,102 @@ class Database
         $stmt->execute([':id' => $id, ':user_id' => $userId]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    // ─── Stage Sessions (v3) ──────────────────────────
+
+    /**
+     * Save a new stage session
+     */
+    public static function saveStageSession(StageContext $ctx, int $userId = 1): int
+    {
+        $db = self::get();
+
+        $stmt = $db->prepare('
+            INSERT INTO stage_sessions (user_id, session_id, project_name, project_description, tech_stack, current_stage, stage_data, status)
+            VALUES (:user_id, :session_id, :project_name, :project_description, :tech_stack, :current_stage, :stage_data, :status)
+        ');
+
+        $stmt->execute([
+            ':user_id'             => $userId,
+            ':session_id'          => $ctx->sessionId,
+            ':project_name'        => $ctx->projectName,
+            ':project_description' => $ctx->description,
+            ':tech_stack'          => $ctx->techStack,
+            ':current_stage'       => $ctx->currentStage,
+            ':stage_data'          => json_encode($ctx->jsonSerialize(), JSON_UNESCAPED_UNICODE),
+            ':status'              => $ctx->status,
+        ]);
+
+        return (int) $db->lastInsertId();
+    }
+
+    /**
+     * Update stage session (called after each stage action)
+     */
+    public static function updateStageSession(StageContext $ctx, int $userId = 1): bool
+    {
+        $db = self::get();
+
+        $stmt = $db->prepare('
+            UPDATE stage_sessions SET
+                current_stage = :current_stage,
+                stage_data    = :stage_data,
+                status        = :status,
+                tech_stack    = :tech_stack,
+                model         = :model,
+                updated_at    = CURRENT_TIMESTAMP
+            WHERE session_id = :session_id AND user_id = :user_id
+        ');
+
+        $stmt->execute([
+            ':current_stage' => $ctx->currentStage,
+            ':stage_data'    => json_encode($ctx->jsonSerialize(), JSON_UNESCAPED_UNICODE),
+            ':status'        => $ctx->status,
+            ':tech_stack'    => $ctx->selectedVersion ? 'Version ' . $ctx->selectedVersion : $ctx->techStack,
+            ':model'         => $ctx->model,
+            ':session_id'    => $ctx->sessionId,
+            ':user_id'       => $userId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Mark stage session as completed with final PRD
+     */
+    public static function completeStageSession(string $sessionId, string $finalPrd): bool
+    {
+        $db = self::get();
+
+        $stmt = $db->prepare('
+            UPDATE stage_sessions SET
+                status    = "completed",
+                final_prd = :final_prd,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE session_id = :session_id
+        ');
+
+        $stmt->execute([
+            ':final_prd'  => $finalPrd,
+            ':session_id' => $sessionId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Get stage session by session ID
+     */
+    public static function getStageSession(string $sessionId): ?array
+    {
+        $db = self::get();
+
+        $stmt = $db->prepare('SELECT * FROM stage_sessions WHERE session_id = :session_id');
+        $stmt->execute([':session_id' => $sessionId]);
+
+        $result = $stmt->fetch();
+        return $result ?: null;
     }
 
     /**

@@ -7,13 +7,16 @@
 class PrdGenerator
 {
     private DeepSeekClient $client;
-    private QuestionEngine $engine;
+    private ?QuestionEngine $engine = null;
 
     public function __construct(?DeepSeekClient $client = null, ?QuestionEngine $engine = null)
     {
         // Default: use PRO model with reasoning for final PRD generation
         $this->client = $client ?? DeepSeekClient::pro();
-        $this->engine = $engine ?? new QuestionEngine();
+        // QuestionEngine is optional (v3 doesn't need it)
+        if ($engine !== null) {
+            $this->engine = $engine;
+        }
     }
 
     /**
@@ -287,6 +290,161 @@ TEST-003: Empty required field → expect 422 + validation errors
 - Format dalam HTML yang rapi dengan <pre> untuk code blocks dan <table> untuk data terstruktur.
 - Panjang: minimal 3500 kata. Lebih detail lebih baik.
 PROMPT;
+    }
+
+    /**
+     * Generate PRD dari simplified input (v3)
+     *
+     * @param array $context Context sederhana dari ContextBuilder::build()
+     */
+    public function generateFromDescription(array $context): array
+    {
+        $basics    = $context['basics'] ?? [];
+        $name      = $basics['product_name'] ?? 'Untitled';
+        $desc      = $basics['description'] ?? '';
+        $techStack = $basics['tech_stack'] ?? null;
+
+        $systemPrompt = $this->buildSimpleSystemPrompt();
+        $userPrompt   = $this->buildSimpleUserPrompt($name, $desc, $techStack);
+
+        $result = $this->client->chat([
+            ['role' => 'system', 'content' => $systemPrompt],
+            ['role' => 'user',   'content' => $userPrompt],
+        ]);
+
+        if (!$result['success']) {
+            return [
+                'success'   => false,
+                'prd'       => '',
+                'reasoning' => null,
+                'error'     => $result['error'] ?? 'Gagal generate PRD',
+            ];
+        }
+
+        $prd = $this->postProcess($result['content']);
+
+        return [
+            'success'   => true,
+            'prd'       => $prd,
+            'reasoning' => $result['reasoning'] ?? null,
+            'usage'     => $result['usage'] ?? null,
+            'model'     => $result['model'] ?? $this->client->getModel(),
+        ];
+    }
+
+    /**
+     * Build simplified system prompt (v3)
+     */
+    private function buildSimpleSystemPrompt(): string
+    {
+        return <<<'PROMPT'
+Kamu adalah Senior Product Manager di perusahaan teknologi ternama. Kamu menulis PRD (Product Requirement Document) kelas dunia yang jelas, terstruktur, dan actionable.
+
+Tugasmu: Berdasarkan deskripsi aplikasi dari user (yang mungkin singkat), buatkan PRD yang KOMPREHENSIF. Isi semua gap dengan rekomendasi profesional — jangan biarkan ada section kosong.
+
+## Output Structure (WAJIB mengikuti struktur ini):
+
+### 1. 📋 Executive Summary
+- Ringkasan produk dalam 3-5 kalimat
+- Value proposition utama
+
+### 2. 🎯 Problem Statement & Goals
+- Masalah yang dipecahkan
+- Siapa yang mengalami masalah ini
+- Business goals & product goals
+- Success metrics (KPI/OKR terukur)
+
+### 3. 👤 User Personas
+- 2-3 persona utama
+- Kebutuhan, pain points, dan motivasi masing-masing
+
+### 4. ⚙️ Tech Stack Recommendation
+- Rekomendasi tech stack lengkap dengan alasan
+- Alternatif yang dipertimbangkan
+- Arsitektur high-level
+
+### 5. 📐 Functional Requirements (MoSCoW Priority)
+- **Must Have**: Fitur wajib untuk MVP
+- **Should Have**: Fitur penting tapi bisa menyusul
+- **Could Have**: Nice-to-have
+- **Won't Have (for now)**: Out of scope
+- Acceptance criteria untuk setiap fitur utama
+
+### 6. 🔒 Non-Functional Requirements
+- Performance (response time, concurrency)
+- Security & Compliance
+- Scalability
+- Reliability & Uptime
+
+### 7. 🗺️ User Flow / Journey
+- Happy path utama
+- Edge cases dan error handling
+
+### 8. 🗄️ Data Model & API Contracts
+- Entity relationship key
+- Key API endpoints
+
+### 9. 📅 Implementation Roadmap
+- Fase pengembangan
+- Milestone kunci
+- Estimasi timeline
+- Team recommendation
+
+### 10. ⚠️ Risks & Mitigations
+- Risiko teknis, bisnis, operasional
+- Mitigasi untuk masing-masing
+
+### 11. 📎 Appendix
+- Asumsi yang dibuat
+- Glossary
+- Catatan tambahan
+
+## HTML Formatting Rules:
+- Gunakan <section> untuk setiap section utama dengan class="prd-section"
+- Gunakan <h2> untuk judul section dengan emoji
+- Gunakan <h3> untuk sub-section
+- Gunakan <table class="prd-table"> untuk data terstruktur
+- Gunakan <ul>/<ol> untuk list
+- Gunakan <blockquote> untuk highlight penting
+- Gunakan <code> untuk istilah teknis
+
+## ATURAN PENTING:
+- SEMUA konten dalam BAHASA INDONESIA yang profesional.
+- Jadilah SPESIFIK — gunakan angka, nama, detail konkrit. Bukan generik.
+- Jika user tidak memberikan informasi untuk suatu section, ISI DENGAN REKOMENDASI PROFESIONAL.
+- JANGAN tinggalkan section kosong.
+- Berikan asumsi yang reasonable dan catat bahwa itu adalah asumsi.
+- Panjang PRD: komprehensif, minimal 2000 kata.
+- Tulis SELURUH konten dalam HTML yang siap render (bukan markdown).
+- JANGAN gunakan ```html code fences.
+PROMPT;
+    }
+
+    /**
+     * Build simplified user prompt (v3)
+     */
+    private function buildSimpleUserPrompt(string $name, string $desc, ?string $techStack): string
+    {
+        $parts = [];
+        $parts[] = "## Project Brief\n";
+        $parts[] = "**Nama Aplikasi**: " . ($name ?: '(tidak diisi)');
+        $parts[] = '';
+        $parts[] = "**Deskripsi Aplikasi**:";
+        $parts[] = $desc ?: '(tidak diisi)';
+        $parts[] = '';
+
+        if ($techStack) {
+            $parts[] = "**Preferensi Tech Stack**: " . $techStack;
+        } else {
+            $parts[] = "**Preferensi Tech Stack**: (tidak diisi — rekomendasikan yang terbaik)";
+        }
+        $parts[] = '';
+        $parts[] = '---';
+        $parts[] = 'Buatkan PRD komprehensif dalam Bahasa Indonesia berdasarkan deskripsi di atas.';
+        $parts[] = 'Isi semua gap dengan rekomendasi profesional — jangan biarkan section kosong.';
+        $parts[] = 'Format dalam HTML yang siap render (bukan markdown, tanpa code fences).';
+
+        return implode("\n", $parts);
     }
 
     /**
@@ -566,7 +724,7 @@ CSS;
         return $this->client;
     }
 
-    public function getEngine(): QuestionEngine
+    public function getEngine(): ?QuestionEngine
     {
         return $this->engine;
     }

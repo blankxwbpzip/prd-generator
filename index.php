@@ -1,9 +1,9 @@
 <?php
 /**
- * PRD Generator — Main Entry Point
+ * PRD Generator v3 — Main Entry Point
  *
- * GET  → Tampilkan form wizard
- * POST → Generate PRD via DeepSeek API
+ * GET  → Tampilkan form input sederhana (3 field)
+ * POST → Validasi & redirect ke stage pipeline
  */
 
 // ─── Bootstrap ──────────────────────────────────────
@@ -12,7 +12,9 @@ require_once __DIR__ . '/src/helpers.php';
 require_once __DIR__ . '/src/Auth.php';
 require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/DeepSeekClient.php';
-require_once __DIR__ . '/src/QuestionEngine.php';
+require_once __DIR__ . '/src/ContextBuilder.php';
+require_once __DIR__ . '/src/StageContext.php';
+require_once __DIR__ . '/src/StageEngine.php';
 require_once __DIR__ . '/src/PrdGenerator.php';
 
 // Start session
@@ -25,10 +27,9 @@ Auth::require();
 
 // ─── Routing ────────────────────────────────────────
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
-$action = $_POST['action'] ?? null;
 
-if ($isPost && $action === 'generate') {
-    handleGenerate();
+if ($isPost) {
+    handleSubmit();
 } else {
     handleShowForm();
 }
@@ -36,103 +37,69 @@ if ($isPost && $action === 'generate') {
 // ─── Handlers ───────────────────────────────────────
 
 /**
- * Tampilkan form wizard
+ * Tampilkan form input sederhana (v3)
  */
 function handleShowForm(): void
 {
-    try {
-        $engine = new QuestionEngine();
-    } catch (Exception $e) {
-        logError('Failed to init QuestionEngine: ' . $e->getMessage());
-        http_response_code(500);
-        echo '<!DOCTYPE html><html><head><title>Error</title></head><body style="font-family:sans-serif;padding:40px;">';
-        echo '<h1>⚠️ Konfigurasi Error</h1>';
-        echo '<p>Gagal memuat bank pertanyaan. Pastikan file <code>data/questions.json</code> valid.</p>';
-        echo '<pre>' . h($e->getMessage()) . '</pre>';
-        echo '</body></html>';
-        return;
-    }
-
     include __DIR__ . '/templates/header.php';
-    include __DIR__ . '/templates/form.php';
+    include __DIR__ . '/templates/new-form.php';
     include __DIR__ . '/templates/footer.php';
 }
 
 /**
- * Handle generate PRD request
+ * Handle form submission — validasi & mulai stage pipeline
  */
-function handleGenerate(): void
+function handleSubmit(): void
 {
-    try {
-        $engine = new QuestionEngine();
-        $generator = new PrdGenerator();
+    $builder  = new ContextBuilder();
+    $postData = $_POST;
 
-        // Compile answers dari POST
-        $compiled = $engine->compileAnswers($_POST);
+    // Validate input
+    $validation = $builder->validate($postData);
 
-        // Validate basics
-        $basics = $compiled['basics'];
-        if (empty($basics['product_name']) || empty($basics['product_type']) ||
-            empty($basics['target_user']) || empty($basics['problem_statement']) ||
-            empty($basics['prd_audience'])) {
-            // Build specific error message
-            $missing = [];
-            if (empty($basics['product_name'])) $missing[] = 'Nama Produk';
-            if (empty($basics['product_type'])) $missing[] = 'Tipe Produk (pilih chip atau isi custom)';
-            if (empty($basics['target_user'])) $missing[] = 'Target User';
-            if (empty($basics['problem_statement'])) $missing[] = 'Problem Statement';
-            if (empty($basics['prd_audience'])) $missing[] = 'PRD Audience (AI atau Tim Manusia)';
-            $error = 'Mohon isi: ' . implode(', ', $missing);
-            include __DIR__ . '/templates/header.php';
-            echo '<div class="container" style="padding:20px;"><div class="result-error"><div class="error-icon">⚠️</div>';
-            echo '<h2>Data Tidak Lengkap</h2><p class="error-message">' . h($error) . '</p>';
-            echo '<a href="' . url() . '" class="btn btn-primary">← Kembali ke Form</a>';
-            echo '</div></div>';
-            include __DIR__ . '/templates/footer.php';
-            return;
-        }
-
-        // Generate PRD
-        $result = $generator->generate($compiled);
-
-        // Auto-save ke database
-        if ($result['success']) {
-            try {
-                $userId = Auth::user()['id'] ?? 1;
-                $savedId = Database::savePRD([
-                    'user_id' => $userId,
-                    'product_name' => $basics['product_name'],
-                    'product_type' => $basics['product_type'],
-                    'audience' => $basics['prd_audience'] ?? 'human',
-                    'answers' => $compiled,
-                    'prd_html' => $result['prd'],
-                    'usage' => $result['usage'] ?? [],
-                    'model' => $result['model'] ?? DEEPSEEK_MODEL,
-                    'reasoning' => $result['reasoning'] ?? null,
-                ]);
-                $result['saved_id'] = $savedId;
-            } catch (Exception $e) {
-                logError('Failed to save PRD: ' . $e->getMessage());
-                $result['saved_id'] = null;
-            }
-        }
-
-        // Display result
+    if (!$validation['valid']) {
+        $errors = $validation['errors'];
         include __DIR__ . '/templates/header.php';
-        include __DIR__ . '/templates/result.php';
+        echo '<div class="container" style="padding:20px;">';
+        echo '<div class="result-error">';
+        echo '<div class="error-icon">⚠️</div>';
+        echo '<h2>Data Belum Lengkap</h2>';
+        foreach ($errors as $error) {
+            echo '<p class="error-message">• ' . h($error) . '</p>';
+        }
+        echo '<a href="' . url() . '" class="btn btn-primary" style="margin-top:16px;">← Kembali ke Form</a>';
+        echo '</div></div>';
         include __DIR__ . '/templates/footer.php';
-
-    } catch (Exception $e) {
-        logError('Generate PRD error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-
-        include __DIR__ . '/templates/header.php';
-        $result = [
-            'success' => false,
-            'prd' => '',
-            'error' => 'Terjadi kesalahan sistem: ' . $e->getMessage(),
-            'usage' => null,
-        ];
-        include __DIR__ . '/templates/result.php';
-        include __DIR__ . '/templates/footer.php';
+        return;
     }
+
+    // Build context & initialize pipeline in session
+    $context = StageContext::fromFormData($postData);
+
+    // If iterating from existing PRD, load its content as context
+    if ($context->iterationPrdId) {
+        try {
+            $userId = Auth::user()['id'] ?? 1;
+            $oldPrd = Database::getPRD($context->iterationPrdId, $userId);
+            if ($oldPrd) {
+                $context->iterationPrdName = $oldPrd['product_name'];
+                $context->oldPrdContext    = $oldPrd['prd_html'];
+            }
+        } catch (Exception $e) {
+            logError('Failed to load old PRD for iteration: ' . $e->getMessage());
+        }
+    }
+
+    $_SESSION['prd_pipeline'] = $context->jsonSerialize();
+
+    // Save initial session to database
+    try {
+        $userId = Auth::user()['id'] ?? 1;
+        Database::saveStageSession($context, $userId);
+    } catch (Exception $e) {
+        logError('Failed to save stage session: ' . $e->getMessage());
+    }
+
+    // Redirect to stage workflow
+    redirect(url('stage.php'));
 }

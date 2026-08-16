@@ -65,5 +65,5 @@ function loadDotEnv(string $filePath): void
 
 // App Configuration
 define('APP_NAME', 'PRD Generator');
-define('APP_VERSION', '1.0.0');
+define('APP_VERSION', '3.0.0');
 define('BASE_URL', str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])));

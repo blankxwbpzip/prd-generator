@@ -50,7 +50,7 @@ class DeepSeekClient
     }
 
     /**
-     * Create a "pro" client for final PRD generation with reasoning
+     * Create a "pro" client for PRD generation — dengan reasoning (default)
      */
     public static function pro(): self
     {
@@ -63,6 +63,29 @@ class DeepSeekClient
             'reasoning_mode'  => true,
             'thinking_budget' => defined('DEEPSEEK_THINKING_BUDGET') ? DEEPSEEK_THINKING_BUDGET : 8192,
         ]);
+    }
+
+    /**
+     * Create a "pro" client TANPA reasoning (lebih cepat, lebih murah)
+     */
+    public static function proNoReasoning(): self
+    {
+        return new self([
+            'model'          => defined('DEEPSEEK_PRO_MODEL') ? DEEPSEEK_PRO_MODEL : DEEPSEEK_MODEL,
+            'max_tokens'     => defined('DEEPSEEK_PRO_MAX_TOKENS') ? DEEPSEEK_PRO_MAX_TOKENS : 16384,
+            'temperature'    => 0.7,
+            'timeout'        => 120,
+            'max_retries'    => 2,
+            'reasoning_mode' => false,
+        ]);
+    }
+
+    /**
+     * Create a pro client with configurable reasoning
+     */
+    public static function proWithReasoning(bool $enableReasoning): self
+    {
+        return $enableReasoning ? self::pro() : self::proNoReasoning();
     }
 
     // ─── Chat API ────────────────────────────────────────
